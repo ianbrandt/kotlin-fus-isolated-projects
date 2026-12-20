@@ -2,6 +2,8 @@
 
 Reproducer for [KT-75709](https://youtrack.jetbrains.com/issue/KT-75709): with Isolated Projects on, the Kotlin Gradle plugin writes its usage statistics several times at the end of a build. The build has 100 subprojects, set by `subprojectCount` in `gradle.properties`, that each apply `kotlin("jvm")` and nothing else. The subproject directories are not checked in: they are created under `subprojects/` in `settings.gradle.kts` when a build runs.
 
+I came across this while upgrading a 500-subproject build to Kotlin 2.5.0: `help` took several seconds longer, and the extra time went away with `kotlin.internal.collectFUSMetrics=false`. Part of that time was in the sort fixed in [KT-91248](https://youtrack.jetbrains.com/issue/KT-91248). After each extra file, the `.kotlin-profile` files are sorted again, which is timed in "Time It With a Filled Directory" below.
+
 Gradle 9.9.4 needs JDK 17 or newer. The statistics are written to a temporary directory, so `kotlin-profile` in the Gradle user home is not changed.
 
 ## Run It on macOS or Linux
